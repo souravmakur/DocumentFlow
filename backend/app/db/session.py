@@ -1,5 +1,4 @@
 # responsible for connecting to PostgreSQL and managing database sessions.
-
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
