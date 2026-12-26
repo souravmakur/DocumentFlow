@@ -19,7 +19,7 @@ class UserService:
         if existing_user:
             raise ValueError("Email already registered")
         
-        hashed_password = hash_password(user_data.email)
+        hashed_password = hash_password(user_data.password)
         
         try:
             user = self.user_repository.create(
