@@ -5,11 +5,11 @@ from app.db.session import get_db
 from app.schemas.user import UserCreateRequest, UserResponse
 from app.services.user_service import UserService
 
-router = APIRouter(prefix="/users", tag=["Users"])
+router = APIRouter(prefix="/users", tags=["Users"])
 
 @router.post("/", response_model = UserResponse, status_code= status.HTTP_201_CREATED)
 def create_user(
-    user_data = UserCreateRequest,
+    user_data : UserCreateRequest,
     db: Session = Depends(get_db)
 ):
     user_service = UserService(db)
