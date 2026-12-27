@@ -1,14 +1,36 @@
 
 import { useState } from "react";
 import "../styles/Login.css";
+import api from "../services/api";
 
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
-        console.log({ email, password });
+
+        setError("")
+        setIsLoading(true);
+
+        try {
+            const response = await api.post("/auth/login", {
+                email,
+                password
+            });
+
+            const token = response.data.access_token;
+            sessionStorage.setItem("access_token", token);
+            console.log("Login successful!");
+        } catch(error) {
+            setError(
+                error.response?.data?.detail || "Something went wrong"
+            );
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -84,9 +106,10 @@ function Login() {
                                 required
                             />
                         </div>
-
-                        <button type="submit">
-                            Sign In <span>→</span>
+                        {error && <p className="login-error">{error}</p>}
+                        <button type = "submit" disabled={isLoading}>
+                            {isLoading ? "Signing in..." : "Sign In"}
+                            <span>→</span>
                         </button>
 
                     </form>
