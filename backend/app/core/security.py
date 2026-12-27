@@ -1,5 +1,6 @@
 from pwdlib import PasswordHash
 from datetime import datetime, timedelta, timezone
+from jwt.exceptions import InvalidTokenError
 import jwt
 
 from app.core.config import settings
@@ -30,3 +31,23 @@ def create_access_token(data: dict) -> str:
     )
     
     return token
+
+
+def decode_access_token(token : str):
+    try:
+        payload = jwd.decode(
+            token,
+            settings.SECRET_KEY,
+            algorithm = [settings.ALGORITHM]
+        )
+        user_id = payload.get("sub")
+        
+        if user_id is None:
+            return None
+        
+        return user_id
+    
+    except InvalidTokenError:
+        return None
+
+    
