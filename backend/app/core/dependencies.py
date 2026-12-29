@@ -7,6 +7,8 @@ from app.db.session import get_db
 from app.core.security import decode_access_token
 from app.repositories.user_repository import UserRepository
 
+from app.models.user import User, UserRole
+
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl = "/api/v1/auth/login")
 
@@ -40,3 +42,19 @@ def get_current_user(
         )
         
     return user 
+
+def require_roles(*allowed_roles: UserRole):
+    
+    def check_role(
+        current_user: User = Depends(get_current_user)
+    ):
+        if current_user.role not in allowed_roles:
+            raise HTTPException(
+                status_code = status.HTTP_405_FORBIDDEN,
+                detail= "Insufficient permission"
+            )
+        return current_user
+    return check_role
+
+
+        
